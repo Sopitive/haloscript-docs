@@ -12,6 +12,7 @@
 !/ce_status.json
 !/ce_extra.json
 !/ce_commands_enriched.json
+!/mcc_active_extra.json
 
 # Keep only the single command dataset the site needs from user/
 !/user/
