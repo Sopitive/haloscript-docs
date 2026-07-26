@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HaloScript Reference — Halo Reach (MCC) + Campaign Evolved</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #0e1116; --fg: #e6e9ef; --muted: #7d8494; --border: #232833;
+    --card: #161a22; --card-hover: #1b2029; --sidebar: #12151c;
+    --accent: #7aa2ff; --ok: #6ac48c; --warn: #d8a24a; --stub: #d8534a; --dev: #c79bff;
+    --code-bg: #0a0d12; --code-fg: #c8d0e0; --pill-bg: #212636;
+    --sb-w: 288px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    font-size: 14px; line-height: 1.5;
+    display: grid; grid-template-columns: var(--sb-w) 1fr; grid-template-rows: 100vh;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar {
+    grid-column: 1; background: var(--sidebar); border-right: 1px solid var(--border);
+    height: 100vh; overflow-y: auto; padding: 0; display: flex; flex-direction: column;
+  }
+  .sb-brand { padding: 16px 18px 12px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--sidebar); z-index: 3; }
+  .sb-brand h1 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: .01em; }
+  .sb-brand .sub { color: var(--muted); font-size: 11.5px; margin-top: 3px; }
+  .sb-search { padding: 12px 14px 6px; }
+  .sb-search input {
+    width: 100%; background: var(--code-bg); color: var(--fg); border: 1px solid var(--border);
+    padding: 8px 11px; border-radius: 7px; font-size: 13px; outline: none;
+  }
+  .sb-search input:focus { border-color: var(--accent); }
+  .sb-section-label { color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: .09em; font-weight: 700; padding: 12px 18px 5px; }
+  .sb-filters { padding: 0 12px 6px; display: flex; flex-wrap: wrap; gap: 5px; }
+  .fbtn {
+    background: var(--pill-bg); color: var(--muted); border: 1px solid var(--border);
+    border-radius: 999px; padding: 4px 10px; font-size: 11.5px; cursor: pointer;
+  }
+  .fbtn:hover { color: var(--fg); }
+  .fbtn.on { color: var(--fg); border-color: var(--accent); background: #1c2740; }
+  .fbtn.on.st-ACTIVE { border-color: var(--ok); color: var(--ok); }
+  .fbtn.on.st-STUB { border-color: var(--stub); color: var(--stub); }
+  .fbtn.on.st-DEV { border-color: var(--dev); color: var(--dev); }
+  .sb-nav { padding: 2px 8px 24px; }
+  .navitem {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 10px; border-radius: 7px; cursor: pointer; color: var(--fg); font-size: 13px;
+  }
+  .navitem:hover { background: var(--card-hover); }
+  .navitem.active { background: #1c2740; color: #fff; }
+  .navitem .ct { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .navitem.active .ct { color: var(--accent); }
+  .sb-toggles { padding: 8px 16px 20px; border-top: 1px solid var(--border); margin-top: auto; }
+  .sb-toggles label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12.5px; padding: 5px 0; cursor: pointer; }
+  .sb-toggles input { cursor: pointer; }
+
+  /* ---------- Main ---------- */
+  .content { grid-column: 2; height: 100vh; overflow-y: auto; }
+  .topbar {
+    position: sticky; top: 0; z-index: 5; background: rgba(14,17,22,.92); backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--border); padding: 14px 28px; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
+  }
+  .topbar h2 { margin: 0; font-size: 17px; font-weight: 650; }
+  .topbar .count { color: var(--muted); font-size: 12.5px; }
+  .topbar .legend { margin-left: auto; display: flex; gap: 10px; font-size: 11px; color: var(--muted); }
+  .legend .gamepill { cursor: default; }
+  main { padding: 18px 28px 80px; max-width: 1080px; }
+
+  .domain-head { font-size: 13px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .06em;
+    margin: 26px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); scroll-margin-top: 70px; }
+  .domain-head:first-child { margin-top: 4px; }
+  .domain-head .dct { color: var(--muted); font-weight: 500; text-transform: none; letter-spacing: 0; margin-left: 6px; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; scroll-margin-top: 70px; }
+  .card.expanded { border-color: var(--accent); }
+  .card-header { padding: 11px 15px; cursor: pointer; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .card-header:hover { background: var(--card-hover); border-radius: 8px 8px 0 0; }
+  .cmd-name { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 14.5px; font-weight: 600; color: var(--accent); }
+  .cmd-one-liner { color: var(--muted); font-size: 13px; flex: 1; min-width: 180px; }
+  .cmd-arrow { color: var(--muted); font-size: 11px; }
+  .card-body { padding: 4px 15px 15px; border-top: 1px solid var(--border); }
+
+  .gamepill { font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
+  .ce-ACTIVE { color: var(--ok); border-color: #2c5; }
+  .ce-STUB { color: var(--stub); border-color: #a44; }
+  .ce-DEV { color: var(--dev); border-color: #849; }
+  .ce-removed { color: var(--muted); border-color: var(--border); }
+  .mcc-yes { color: var(--accent); border-color: #479; }
+  .mcc-stub { color: var(--warn); border-color: #a83; }
+  .mcc-no { color: var(--muted); border-color: var(--border); }
+
+  .section-label { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); margin: 14px 0 6px; font-weight: 600; }
+  .signature { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 13px; background: var(--code-bg); color: var(--code-fg); padding: 8px 12px; border-radius: 6px; overflow-x: auto; white-space: pre-wrap; }
+  .example-wrap { position: relative; }
+  .example { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 13px; background: var(--code-bg); color: var(--code-fg); padding: 10px 12px; border-radius: 6px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; margin: 6px 0; }
+  .example .kw { color: #c586c0; } .example .str { color: #ce9178; } .example .num { color: #b5cea8; } .example .comment { color: var(--muted); }
+  .copy-btn { position: absolute; top: 12px; right: 8px; background: var(--pill-bg); color: var(--muted); border: 1px solid var(--border); padding: 3px 8px; font-size: 11px; border-radius: 4px; cursor: pointer; }
+  .copy-btn:hover { color: var(--fg); } .copy-btn.copied { color: var(--ok); border-color: var(--ok); }
+  ul.notes { margin: 6px 0; padding-left: 20px; } ul.notes li { margin-bottom: 4px; }
+  ul.gotchas li { color: var(--warn); } ul.gotchas li::marker { color: var(--warn); }
+  .related { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .related a { padding: 3px 9px; background: var(--pill-bg); color: var(--accent); border-radius: 12px; font-size: 12px; font-family: "SF Mono", Menlo, Consolas, monospace; }
+  .related a:hover { background: var(--code-bg); text-decoration: none; }
+  .meta-note { color: var(--muted); font-size: 12.5px; margin: 3px 0 6px; }
+  .empty { padding: 50px; text-align: center; color: var(--muted); }
+  .stub-note { padding: 14px 18px; background: rgba(216,83,74,.08); border: 1px solid rgba(216,83,74,.2); color: var(--stub); border-radius: 8px; margin: 14px 0; font-size: 13px; }
+  code.inline { font-family: "SF Mono", Menlo, Consolas, monospace; background: var(--code-bg); color: var(--code-fg); padding: 1px 5px; border-radius: 3px; font-size: 12.5px; }
+
+  @media (max-width: 860px) {
+    body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .sidebar { height: auto; max-height: 42vh; }
+    .content { height: auto; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="sb-brand">
+    <h1>HaloScript Reference</h1>
+    <div class="sub" id="brandSub">Halo Reach (MCC) + Campaign Evolved</div>
+  </div>
+  <div class="sb-search"><input type="search" id="q" placeholder="Search commands…" autocomplete="off" spellcheck="false"></div>
+
+  <div class="sb-section-label">Campaign Evolved status</div>
+  <div class="sb-filters" id="ceFilters">
+    <button class="fbtn on" data-ce="">Any</button>
+    <button class="fbtn st-ACTIVE" data-ce="ACTIVE">Active</button>
+    <button class="fbtn st-STUB" data-ce="STUB">Stub</button>
+    <button class="fbtn st-DEV" data-ce="DEV">Dev</button>
+    <button class="fbtn" data-ce="removed">Removed</button>
+    <button class="fbtn" data-ce="__ceonly">CE-only</button>
+  </div>
+
+  <div class="sb-section-label">Categories</div>
+  <div class="sb-nav" id="nav"></div>
+
+  <div class="sb-toggles">
+    <label><input type="checkbox" id="expandAll"> Expand all visible</label>
+  </div>
+</nav>
+
+<div class="content">
+  <div class="topbar">
+    <h2 id="viewTitle">All commands</h2>
+    <span class="count" id="count"></span>
+    <span class="legend" id="legend"></span>
+  </div>
+  <main id="main"></main>
+</div>
+
+<script>
+let ALL = [];          // merged command objects
+let CE = null;         // ce_status.json
+let VIEW = [];
+let expanded = new Set();
+let activeDomain = "all";
+let ceFilter = "";
+let query = "";
+
+// ---------- Domain classification ----------
+const DOMAIN_ORDER = [
+  "Players","Units & Bipeds","Vehicles","Weapons","Objects","AI & Squads",
+  "Cinematic","Camera","Objectives & HUD","Sound & Music","Effects & Damage",
+  "Devices & Scenery","Volumes & Triggers","Game & Session","Survival / Firefight",
+  "Text & UI","Control Flow","Math & Logic","Debug & Editor","Misc"
+];
+const OPS = new Set(["+","-","*","/","%","=","!=",">","<",">=","<=","min","max","and","or","not"]);
+function domainOf(name) {
+  const n = name;
+  if (OPS.has(n)) return "Math & Logic";
+  const pre = (s) => n === s || n.startsWith(s);
+  if (/^(abs_|bit_|bitwise|real$|integer$|game_seconds_from_ticks|game_ticks_from_seconds|game_tick|random_|rate_)/.test(n)) return "Math & Logic";
+  if (/^(begin|if$|cond$|set$|sleep|wake$|branch$|wait|script_|for_each|inspect$)/.test(n)) return "Control Flow";
+  if (/^(debug|dump_|editor_|tag_|help$|breakpoint$|print|log_print|prune_|data_mine|mantini|designer|interpolator|generate_|profiler|simulation_profiler|cache_|xsync|display_zone|scenario_content_status)/.test(n)) return "Debug & Editor";
+  if (pre("ai_") || pre("actor") || pre("performance") || pre("cs_") || pre("squad") || pre("vocalization") || pre("flock") || n==="ai") return "AI & Squads";
+  if (pre("cinematic") || pre("fade")) return "Cinematic";
+  if (pre("camera") || pre("texture_camera")) return "Camera";
+  if (pre("objectives") || pre("chud") || pre("hud")) return "Objectives & HUD";
+  if (pre("sound") || pre("music")) return "Sound & Music";
+  if (pre("effect") || pre("damage") || pre("particle")) return "Effects & Damage";
+  if (pre("vehicle") || n==="vehicle") return "Vehicles";
+  if (pre("weapon") || n==="weapon") return "Weapons";
+  if (pre("player") || pre("human_player") || pre("elite_player") || n==="players" || pre("players") || pre("local_player")) return "Players";
+  if (pre("unit") || pre("biped") || n==="unit") return "Units & Bipeds";
+  if (pre("scenery") || pre("device") || n==="scenery" || n==="device") return "Devices & Scenery";
+  if (pre("volume") || pre("trigger")) return "Volumes & Triggers";
+  if (pre("survival")) return "Survival / Firefight";
+  if (pre("object") || pre("list") || n==="list_get" || pre("garbage")) return "Objects";
+  if (pre("string") || pre("unicode") || pre("text") || pre("hud_")) return "Text & UI";
+  if (pre("game") || pre("mp_") || pre("map") || pre("main_") || pre("gp_") || pre("difficulty") || pre("submit_incident") || pre("skull") || pre("gui") || pre("render")) return "Game & Session";
+  return "Misc";
+}
+
+async function boot() {
+  try {
+    const res = await fetch("user/_all_commands.json");
+    if (!res.ok) throw new Error();
+    ALL = (await res.json()).commands || [];
+  } catch {
+    document.getElementById("main").innerHTML = `<div class="empty">Couldn't load user/_all_commands.json.</div>`;
+    return;
+  }
+
+  for (const c of ALL) c.mcc = "working";   // _all_commands.json = MCC retail-working set
+
+  // CE status for the working set
+  try {
+    const r = await fetch("ce_status.json");
+    if (r.ok) { CE = await r.json(); for (const c of ALL) c.ce = CE.status[c.name] || "removed"; }
+  } catch {}
+
+  // Extra cards: CE stubs/dev/only + MCC dead-in-retail stubs — so EVERY documented verb is searchable
+  try {
+    const r = await fetch("ce_extra.json");
+    if (r.ok) {
+      const known = new Set(ALL.map(c => c.name));
+      for (const e of ((await r.json()).commands || [])) {
+        if (known.has(e.name)) continue;
+        ALL.push({ name: e.name, one_liner: e.one_liner || "", signature: e.signature || "",
+                   ce: e.ce || "removed", mcc: e.mcc || "absent", ceOnly: !!e.ceOnly });
+      }
+    }
+  } catch {}
+
+  // Enrichment (examples / arg-notes / gotchas) merged in by name
+  try {
+    const r = await fetch("ce_commands_enriched.json");
+    if (r.ok) {
+      const byName = new Map(ALL.map(c => [c.name, c]));
+      for (const e of ((await r.json()).commands || [])) {
+        const c = byName.get(e.name);
+        if (c) Object.assign(c, e, { ce: c.ce, mcc: c.mcc, ceOnly: c.ceOnly });   // keep status flags
+      }
+    }
+  } catch {}
+
+  for (const c of ALL) c._domain = domainOf(c.name);
+
+  buildNav();
+  wireControls();
+  render();
+  handleHash();
+}
+
+function domainCounts() {
+  const m = new Map();
+  for (const c of ALL) m.set(c._domain, (m.get(c._domain) || 0) + 1);
+  return m;
+}
+
+function buildNav() {
+  const nav = document.getElementById("nav");
+  const counts = domainCounts();
+  const mk = (label, key, ct) => {
+    const el = document.createElement("div");
+    el.className = "navitem" + (activeDomain === key ? " active" : "");
+    el.dataset.key = key;
+    el.innerHTML = `<span>${label}</span><span class="ct">${ct}</span>`;
+    el.onclick = () => { activeDomain = key; query = ""; document.getElementById("q").value = ""; syncNav(); render(); document.querySelector(".content").scrollTo({top:0}); };
+    return el;
+  };
+  nav.replaceChildren();
+  nav.appendChild(mk("All commands", "all", ALL.length));
+  for (const d of DOMAIN_ORDER) {
+    if (counts.get(d)) nav.appendChild(mk(d, d, counts.get(d)));
+  }
+
+  const cc = CE ? (CE.counts || {}) : {};
+  document.getElementById("brandSub").innerHTML =
+    CE ? `MCC Reach + <span style="color:var(--ok)">Campaign Evolved</span> · ${cc.ACTIVE||0} active / ${cc.STUB||0} stub / ${cc.DEV||0} dev` : "Halo Reach (MCC)";
+  document.getElementById("legend").innerHTML = CE
+    ? `<span class="gamepill ce-ACTIVE">CE active</span><span class="gamepill ce-STUB">stub</span><span class="gamepill ce-DEV">dev</span><span class="gamepill ce-removed">removed</span>`
+    : "";
+}
+function syncNav() {
+  document.querySelectorAll(".navitem").forEach(el => el.classList.toggle("active", el.dataset.key === activeDomain));
+}
+
+function wireControls() {
+  let t;
+  document.getElementById("q").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); clearTimeout(t); t = setTimeout(render, 60); });
+  document.querySelectorAll("#ceFilters .fbtn").forEach(b => b.onclick = () => {
+    ceFilter = b.dataset.ce;
+    document.querySelectorAll("#ceFilters .fbtn").forEach(x => x.classList.toggle("on", x === b));
+    render();
+  });
+  document.getElementById("expandAll").addEventListener("change", e => {
+    if (e.target.checked) VIEW.forEach(c => expanded.add(c.name)); else expanded.clear();
+    render();
+  });
+}
+
+function passesFilters(c) {
+  if (ceFilter) {
+    if (ceFilter === "__ceonly") { if (!c.ceOnly) return false; }
+    else if ((c.ce || "removed") !== ceFilter) return false;
+  }
+  if (query) {
+    const hay = (c.name + " " + (c.one_liner || "") + " " + (c.signature || "") + " " + (Array.isArray(c.example) ? c.example.join(" ") : (c.example || ""))).toLowerCase();
+    if (!hay.includes(query)) return false;
+  }
+  return true;
+}
+
+function render() {
+  const searching = !!query;
+  VIEW = ALL.filter(c => {
+    if (!searching && activeDomain !== "all" && c._domain !== activeDomain) return false;
+    return passesFilters(c);
+  });
+  VIEW.sort((a, b) => a.name.localeCompare(b.name));
+
+  document.getElementById("viewTitle").textContent =
+    searching ? `Search: “${query}”` : (activeDomain === "all" ? "All commands" : activeDomain);
+  document.getElementById("count").textContent = `${VIEW.length.toLocaleString()} command${VIEW.length===1?"":"s"}`;
+
+  const main = document.getElementById("main");
+  main.replaceChildren();
+  if (!VIEW.length) { main.innerHTML = `<div class="empty">No matches. Clear the search or pick another category.</div>`; return; }
+
+  const frag = document.createDocumentFragment();
+  const grouped = (!searching && activeDomain === "all");
+  if (grouped) {
+    const byDom = new Map();
+    for (const c of VIEW) { if (!byDom.has(c._domain)) byDom.set(c._domain, []); byDom.get(c._domain).push(c); }
+    for (const d of DOMAIN_ORDER) {
+      const list = byDom.get(d);
+      if (!list || !list.length) continue;
+      const h = document.createElement("div");
+      h.className = "domain-head"; h.id = "dom-" + d.replace(/[^a-z]/gi, "");
+      h.innerHTML = `${d}<span class="dct">${list.length}</span>`;
+      frag.appendChild(h);
+      for (const c of list) frag.appendChild(renderCard(c));
+    }
+  } else {
+    for (const c of VIEW) frag.appendChild(renderCard(c));
+  }
+  main.appendChild(frag);
+}
+
+function renderCard(c) {
+  const card = document.createElement("div");
+  card.className = "card" + (expanded.has(c.name) ? " expanded" : "");
+  card.dataset.name = c.name;
+  const header = document.createElement("div");
+  header.className = "card-header";
+  let pills = "";
+  if (CE) {
+    const ce = c.ce || "removed";
+    pills += `<span class="gamepill ce-${ce}" title="Campaign Evolved status">CE: ${ce === "removed" ? "removed" : ce.toLowerCase()}</span>`;
+    pills += mccPill(c.mcc);
+  }
+  header.innerHTML = `<span class="cmd-name">${escapeHtml(c.name)}</span>${pills}` +
+    `<span class="cmd-one-liner">${escapeHtml(c.one_liner || "")}</span>` +
+    `<span class="cmd-arrow">${expanded.has(c.name) ? "▾" : "▸"}</span>`;
+  header.onclick = () => {
+    if (expanded.has(c.name)) expanded.delete(c.name); else expanded.add(c.name);
+    render();
+    if (expanded.has(c.name)) history.replaceState(null, "", "#" + encodeURIComponent(c.name));
+  };
+  card.appendChild(header);
+  if (expanded.has(c.name)) {
+    const body = document.createElement("div");
+    body.className = "card-body";
+    body.innerHTML = renderBody(c);
+    card.appendChild(body);
+  }
+  return card;
+}
+
+function mccPill(mcc) {
+  if (mcc === "stub") return `<span class="gamepill mcc-stub" title="registered in MCC Reach but a dead-in-retail no-op stub">MCC: stub</span>`;
+  if (mcc === "absent") return `<span class="gamepill mcc-no" title="not present in MCC Reach">MCC: —</span>`;
+  return `<span class="gamepill mcc-yes" title="works in MCC Reach retail">MCC: ✓</span>`;
+}
+
+function renderBody(c) {
+  let html = "";
+  if (CE) {
+    const ce = c.ce || "removed";
+    const ceMap = {
+      ACTIVE: "Live in Campaign Evolved — real engine implementation.",
+      STUB: "Registered in Campaign Evolved but a no-op stub — it parses but does nothing.",
+      DEV: "Present in Campaign Evolved as an editor/debug tool (functional, dev-purposed).",
+      removed: "Not present in Campaign Evolved.",
+    };
+    const mccMap = {
+      working: "Works in Halo Reach (MCC) retail.",
+      stub: "Registered in Halo Reach (MCC) but a dead-in-retail no-op stub.",
+      absent: "Not present in Halo Reach (MCC).",
+    };
+    html += `<div class="meta-note"><span class="gamepill ce-${ce}">CE: ${ce === "removed" ? "removed" : ce.toLowerCase()}</span> ${escapeHtml(ceMap[ce] || "")}</div>`;
+    html += `<div class="meta-note">${mccPill(c.mcc)} ${escapeHtml(mccMap[c.mcc] || "")}</div>`;
+  }
+  if (c.signature) {
+    html += `<div class="section-label">Signature</div><div class="signature">${escapeHtml(c.signature)}</div>`;
+  } else if (c.ceOnly) {
+    html += `<div class="meta-note">No enriched reference yet.</div>`;
+  }
+  const examples = Array.isArray(c.example) ? c.example : (c.example ? [c.example] : []);
+  if (examples.length) {
+    html += `<div class="section-label">Example${examples.length > 1 ? "s" : ""}</div>`;
+    for (const ex of examples) {
+      const id = "ex_" + Math.random().toString(36).slice(2);
+      html += `<div class="example-wrap"><button class="copy-btn" data-copy-target="${id}">Copy</button><pre class="example" id="${id}">${highlightHs(ex)}</pre></div>`;
+    }
+  }
+  const an = normalizeList(c.arg_notes);
+  if (an.length) html += `<div class="section-label">Argument notes</div><ul class="notes">${an.map(n => `<li>${escapeHtml(n)}</li>`).join("")}</ul>`;
+  const uc = normalizeList(c.use_cases);
+  if (uc.length) html += `<div class="section-label">Use cases</div><ul class="notes">${uc.map(u => `<li>${escapeHtml(u)}</li>`).join("")}</ul>`;
+  const go = normalizeList(c.gotchas);
+  if (go.length) html += `<div class="section-label">Gotchas</div><ul class="notes gotchas">${go.map(g => `<li>${escapeHtml(g)}</li>`).join("")}</ul>`;
+  const rel = c.related || [];
+  if (Array.isArray(rel) && rel.length) {
+    html += `<div class="section-label">Related</div><div class="related">${rel.map(r =>
+      `<a href="#${encodeURIComponent(r)}" onclick="event.stopPropagation(); jumpTo('${cssEscape(r)}'); return false;">${escapeHtml(r)}</a>`).join("")}</div>`;
+  }
+  return html;
+}
+
+document.addEventListener("click", e => {
+  const btn = e.target.closest(".copy-btn");
+  if (!btn) return;
+  const el = document.getElementById(btn.dataset.copyTarget);
+  if (!el) return;
+  navigator.clipboard.writeText(el.innerText).then(() => {
+    btn.textContent = "Copied"; btn.classList.add("copied");
+    setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("copied"); }, 1200);
+  });
+  e.stopPropagation();
+});
+
+function jumpTo(name) {
+  const c = ALL.find(c => c.name === name);
+  if (!c) return;
+  activeDomain = "all"; query = ""; document.getElementById("q").value = ""; ceFilter = "";
+  document.querySelectorAll("#ceFilters .fbtn").forEach(x => x.classList.toggle("on", x.dataset.ce === ""));
+  syncNav();
+  expanded.add(name);
+  render();
+  setTimeout(() => { const el = document.querySelector(`[data-name="${cssEscape(name)}"]`); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 50);
+  history.replaceState(null, "", "#" + encodeURIComponent(name));
+}
+function handleHash() {
+  if (!location.hash) return;
+  const name = decodeURIComponent(location.hash.slice(1));
+  if (ALL.some(c => c.name === name)) jumpTo(name);
+}
+
+function highlightHs(s) {
+  s = escapeHtml(s);
+  s = s.replace(/(;[^\n]*)/g, '<span class="comment">$1</span>');
+  s = s.replace(/"([^"\\]|\\.)*"/g, m => `<span class="str">${m}</span>`);
+  s = s.replace(/\b(true|false|[-+]?\d+(?:\.\d+)?)\b/g, '<span class="num">$1</span>');
+  s = s.replace(/\(([a-zA-Z_][a-zA-Z0-9_]*)/g, '(<span class="kw">$1</span>');
+  return s;
+}
+function normalizeList(v) {
+  if (!v) return [];
+  if (Array.isArray(v)) return v.filter(x => x && String(x).trim());
+  if (typeof v === "string") return v.split(/\n+/).map(s => s.trim()).filter(Boolean);
+  return [];
+}
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function cssEscape(s) { return String(s).replace(/[\\"'\s]/g, "\\$&"); }
+
+boot();
+</script>
+</body>
+</html>

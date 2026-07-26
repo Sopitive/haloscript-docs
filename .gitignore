@@ -1,0 +1,22 @@
+# Whitelist: ignore everything, then keep ONLY the docs-site assets.
+# This deliberately excludes RE/agent-research data (internal/, findings/,
+# enriched/, raw hs_*.json dumps, tool_feedback.json, and the rest of user/).
+/*
+
+!/.gitignore
+!/README.md
+!/index.html
+
+# Runtime data the site fetches
+!/ce_status.json
+!/ce_extra.json
+!/ce_commands_enriched.json
+
+# Keep only the single command dataset the site needs from user/
+!/user/
+/user/*
+!/user/_all_commands.json
+
+# OS cruft
+.DS_Store
+Thumbs.db
