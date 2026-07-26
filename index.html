@@ -243,6 +243,19 @@ async function boot() {
     }
   } catch {}
 
+  // MCC functions re-verified active/dev (previously mislabeled stub or missing) — with docs
+  try {
+    const r = await fetch("mcc_active_extra.json");
+    if (r.ok) {
+      const byName = new Map(ALL.map(c => [c.name, c]));
+      for (const e of ((await r.json()).commands || [])) {
+        const c = byName.get(e.name);
+        if (c) { Object.assign(c, e, { ce: c.ce, mcc: "working" }); }   // merge docs, present in MCC
+        else ALL.push({ ...e, mcc: "working", ce: (CE && CE.status[e.name]) || "removed" });
+      }
+    }
+  } catch {}
+
   for (const c of ALL) c._domain = domainOf(c.name);
 
   buildNav();
