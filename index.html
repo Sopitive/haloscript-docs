@@ -457,13 +457,39 @@ function handleHash() {
   if (ALL.some(c => c.name === name)) jumpTo(name);
 }
 
-function highlightHs(s) {
-  s = escapeHtml(s);
-  s = s.replace(/(;[^\n]*)/g, '<span class="comment">$1</span>');
-  s = s.replace(/"([^"\\]|\\.)*"/g, m => `<span class="str">${m}</span>`);
-  s = s.replace(/\b(true|false|[-+]?\d+(?:\.\d+)?)\b/g, '<span class="num">$1</span>');
-  s = s.replace(/\(([a-zA-Z_][a-zA-Z0-9_]*)/g, '(<span class="kw">$1</span>');
-  return s;
+// Tokenize the RAW string, then HTML-escape each token as it's emitted.
+// (Regex-on-escaped-text breaks: entities like &quot; / &#39; end in ';' and
+//  contain digits, which collide with the comment/number passes.)
+function highlightHs(raw) {
+  let out = "", i = 0;
+  const wrap = (cls, txt) => "<span class='" + cls + "'>" + escapeHtml(txt) + "</span>";
+  while (i < raw.length) {
+    const c = raw[i];
+    if (c === ";") {                                   // ; line comment
+      let j = raw.indexOf("\n", i); if (j < 0) j = raw.length;
+      out += wrap("comment", raw.slice(i, j)); i = j;
+    } else if (c === '"') {                             // "string literal"
+      let j = i + 1;
+      while (j < raw.length && raw[j] !== '"') { if (raw[j] === "\\") j++; j++; }
+      j = Math.min(j + 1, raw.length);
+      out += wrap("str", raw.slice(i, j)); i = j;
+    } else if (c === "(") {                             // ( then command name
+      out += "(", i++;
+      const m = /^[A-Za-z_][A-Za-z0-9_]*/.exec(raw.slice(i));
+      if (m) { out += wrap("kw", m[0]); i += m[0].length; }
+    } else if (/[A-Za-z_]/.test(c)) {                  // bare word / identifier
+      const w = /^[A-Za-z_][A-Za-z0-9_]*/.exec(raw.slice(i))[0];
+      out += (w === "true" || w === "false") ? wrap("num", w) : escapeHtml(w);
+      i += w.length;
+    } else if (/[0-9]/.test(c) || ((c === "-" || c === "+") && /[0-9]/.test(raw[i + 1] || ""))) {
+      const m = /^[-+]?\d+(?:\.\d+)?/.exec(raw.slice(i));
+      if (m) { out += wrap("num", m[0]); i += m[0].length; }
+      else { out += escapeHtml(c); i++; }
+    } else {
+      out += escapeHtml(c); i++;
+    }
+  }
+  return out;
 }
 function normalizeList(v) {
   if (!v) return [];
