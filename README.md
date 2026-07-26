@@ -5,17 +5,32 @@ and **Halo: Campaign Evolved**. Every documented verb is listed with its call si
 usage examples, and a per-game status badge so you can tell at a glance whether a command
 actually works, is a no-op stub, or is unique to one game.
 
-## Viewing
+## Live site
 
-Open `index.html` in a browser. Because it loads its data with `fetch()`, serve the folder
-over HTTP rather than opening the file directly:
+Hosted on **GitHub Pages**: **https://sopitive.github.io/haloscript-docs/**
+
+It's a static, dependency-free page (all data loaded from the JSON files in this repo),
+so it works on Pages with no build step.
+
+### Enabling GitHub Pages
+
+1. Push this repo to `https://github.com/Sopitive/haloscript-docs`.
+2. On GitHub go to **Settings → Pages**.
+3. Under **Build and deployment**, set **Source: Deploy from a branch**, then
+   **Branch: `main`** and folder **`/ (root)`**, and **Save**.
+4. After the deploy finishes, the site is live at the URL above.
+
+A `.nojekyll` file is included so Pages serves every file verbatim (skips Jekyll processing).
+
+## Local preview
+
+The page loads its data with `fetch()`, so serve it over HTTP rather than opening the
+file directly from disk:
 
 ```sh
 python -m http.server 8000
 # then visit http://localhost:8000
 ```
-
-(Any static host works — GitHub Pages, etc.)
 
 ## Features
 
